@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # --- DATABASE NOSQL ---
+  mongodb:
+    container_name: mongodb
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    volumes:
+      - "//d/db_management/mongo:/data/db"
+
+  # --- DATABASE SQL ---
+  mysql:
+    container_name: mysql_db
+    image: mysql:8.0
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: root
+    volumes:
+      - "//d/db_management/mysql:/var/lib/mysql"
+    # Tambahkan command di bawah ini untuk setting max connections
+    command: --default-authentication-plugin=mysql_native_password --max-connections=300
+
+  # --- CACHE ENGINE ---
+  redis:
+    container_name: redis_cache
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - "//d/db_management/redis:/data"
+    # command ini biar redis pake password (opsional)
+    command: redis-server --save 60 1 --loglevel warning
+
+  # --- MESSAGE BROKER ---
+  rabbitmq:
+    container_name: rabbitmq_broker
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"   # Port aplikasi
+      - "15672:15672" # Port Dashboard UI (Web Management)
+    environment:
+      RABBITMQ_DEFAULT_USER: root
+      RABBITMQ_DEFAULT_PASS: root
+    volumes:
+      - "//d/db_management/rabbitmq:/var/lib/rabbitmq"
